@@ -1,0 +1,8 @@
+{
+  "name": "mt5-desktop",
+  "build": { "dockerfile": "Dockerfile" },
+  "forwardPorts": [7860],
+  "portsAttributes": { "7860": { "label": "MT5 Desktop", "visibility": "public" } },
+  "postStartCommand": "nohup bash start.sh > /tmp/mt5.log 2>&1 &",
+  "remoteUser": "user"
+}
