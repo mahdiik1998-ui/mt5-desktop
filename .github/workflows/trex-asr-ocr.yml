@@ -22,9 +22,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-fas ffmpeg
-          pip install -q faster-whisper
+          pip install -q "faster-whisper==1.2.1" "av==12.3.0"
       - name: Run shard
-        run: python trex/shard.py ${{ matrix.shard }} ${{ inputs.shards }} trex/manifest.json out
+        run: python trex/shard.py ${{ matrix.shard }} ${{ inputs.shards }} trex/manifest-voices.json out
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
