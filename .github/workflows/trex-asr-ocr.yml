@@ -1,0 +1,34 @@
+name: trex-asr-ocr
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "number of parallel shards"
+        default: "16"
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tesseract (fas+eng) and faster-whisper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-fas ffmpeg
+          pip install -q faster-whisper
+      - name: Run shard
+        run: python trex/shard.py ${{ matrix.shard }} ${{ inputs.shards }} trex/manifest.json out
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trex-shard-${{ matrix.shard }}
+          path: out
+          retention-days: 7
